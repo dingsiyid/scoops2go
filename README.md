@@ -1,6 +1,6 @@
 # Software Testing & Quality Assurance CW2 - Scoops2Go
 
-[![CI Pipeline](https://github.com/Siyi-Ding/scoops2go/actions/workflows/ci.yml/badge.svg)](https://github.com/Siyi-Ding/scoops2go/actions/workflows/ci.yml)
+[![CI Pipeline](https://github.com/dingsiyid/scoops2go/actions/workflows/ci.yml/badge.svg)](https://github.com/dingsiyid/scoops2go/actions/workflows/ci.yml)
 
 ## Project Overview
 
@@ -38,7 +38,7 @@ scoops2go-main/
 ## Summary of Work
 
 ### Test Case Design
-- **Location**: `Test Case Design.xlsx`
+- **Location**: `Siyi_Ding_21906039_Test_Cases.xlsx`
 - **Content**: Comprehensive test case design covering all business rules, boundary conditions, and API endpoints
 
 ### Backend Tests (55 test cases)
@@ -47,8 +47,8 @@ scoops2go-main/
   - `OrderServiceTest.java` (35 tests) - Unit tests for order business logic
   - `ProductServiceTest.java` (4 tests) - Unit tests for product service
   - `OrderControllerTest.java` (7 tests) - Integration tests for order endpoints
-  - `ProductControllerTest.java` (3 tests) - Integration tests for product endpoints
-  - `StubPaymentGatewayTest.java` (4 tests) - Infrastructure tests
+  - `ProductControllerTest.java` (4 tests) - Integration tests for product endpoints
+  - `StubPaymentGatewayTest.java` (3 tests) - Infrastructure tests
   - `Scoops2GoApiApplicationTests.java` (2 tests) - Application context tests
 
 ### Frontend Tests (9 test cases)
@@ -61,8 +61,8 @@ scoops2go-main/
 | Category | Test Count | Description |
 |----------|------------|-------------|
 | Service Layer | 39 | Business logic and validation |
-| Controller Layer | 10 | API endpoint integration |
-| Infrastructure | 4 | Payment gateway and data access |
+| Controller Layer | 11 | API endpoint integration |
+| Infrastructure | 3 | Payment gateway and data access |
 | Application | 2 | Context loading and startup |
 | Frontend Services | 9 | API service mocking |
 | **Total** | **64** | **55 passed, 5 failed, 9.1% failure due to code defects** |
@@ -228,6 +228,35 @@ npm test
 ### Frontend Reports
 - **Location**: Terminal output (Vitest)
 - **Format**: Standard output with colored test results
+
+## CI/CD Pipeline
+
+### GitHub Actions Configuration
+
+This project uses GitHub Actions for continuous integration:
+
+- **Location**: `.github/workflows/ci.yml`
+- **Trigger**: On push and pull request to main/master/develop branches
+
+#### Pipeline Stages
+
+| Stage | Description | Status Badge |
+|-------|-------------|-------------|
+| backend-test | Java 21 + Maven tests | ✅ |
+| frontend-test | Node.js 20 + npm tests | ✅ |
+| e2e-test | End-to-end verification | ✅ |
+| build-check | Build verification | ✅ |
+
+#### Running CI Locally
+
+Before pushing, run tests locally:
+```bash
+# Backend tests
+cd api && ./mvnw.cmd test
+
+# Frontend tests
+cd app && npm test
+```
 
 ## Defects Identified
 

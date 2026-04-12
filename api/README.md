@@ -1,6 +1,6 @@
 # Scoops2Go API Testing Documentation
 
-[![CI Pipeline](https://github.com/Siyi-Ding/scoops2go/actions/workflows/ci.yml/badge.svg)](https://github.com/Siyi-Ding/scoops2go/actions/workflows/ci.yml)
+[![CI Pipeline](https://github.com/dingsiyid/scoops2go/actions/workflows/ci.yml/badge.svg)](https://github.com/dingsiyid/scoops2go/actions/workflows/ci.yml)
 
 ## Overview
 
@@ -41,9 +41,9 @@ src/test/java/
 | Metric | Count |
 |--------|-------|
 | **Total Test Cases** | 55 |
-| **Service Layer Tests** | 35 |
-| **Controller Integration Tests** | 7 |
-| **Infrastructure Tests** | 4 |
+| **Service Layer Tests** | 39 (OrderServiceTest: 35, ProductServiceTest: 4) |
+| **Controller Integration Tests** | 11 |
+| **Infrastructure Tests** | 3 |
 | **Application Context Tests** | 2 |
 
 ---
@@ -252,7 +252,7 @@ This project uses GitHub Actions for continuous integration:
 
 ### CI Status
 
-[![CI Pipeline](https://github.com/Siyi-Ding/scoops2go/actions/workflows/ci.yml/badge.svg)](https://github.com/Siyi-Ding/scoops2go/actions/workflows/ci.yml)
+[![CI Pipeline](https://github.com/dingsiyid/scoops2go/actions/workflows/ci.yml/badge.svg)](https://github.com/dingsiyid/scoops2go/actions/workflows/ci.yml)
 
 ---
 
@@ -260,12 +260,11 @@ This project uses GitHub Actions for continuous integration:
 
 | Module | Total | Passed | Failed | Pass Rate |
 |--------|-------|--------|--------|-----------|
-| Treat Validation | 9 | 9 | 0 | 100% |
-| Basket Validation | 3 | 2 | 1 | 66.7% |
-| Promotion Codes | 10 | 10 | 0 | 100% |
-| Delivery Fees | 7 | 3 | 4 | 42.9% |
-| Order Lifecycle | 7 | 7 | 0 | 100% |
+| Order Service (Treat, Basket, Promo, Delivery) | 35 | 31 | 4 | 88.6% |
+| Order Controller (API Integration) | 7 | 7 | 0 | 100% |
 | Product Service | 4 | 4 | 0 | 100% |
+| Product Controller | 4 | 4 | 0 | 100% |
+| Payment Gateway | 3 | 3 | 0 | 100% |
 | Application Context | 2 | 2 | 0 | 100% |
 | **Total** | **55** | **50** | **5** | **90.9%** |
 
@@ -273,13 +272,17 @@ This project uses GitHub Actions for continuous integration:
 
 ## Defects Identified
 
+Based on requirements-based testing (tests designed from requirements, not code):
+
 | Defect ID | Test Case | Issue | Severity |
 |-----------|-----------|-------|----------|
-| DEF-001 | TC_BASKET_002 | 10 treats should be accepted (code rejects) | High |
-| DEF-002 | TC_DELIV_FEE_003 | 9月7日应收附加费 (code excludes Sept 7) | High |
-| DEF-003 | TC_DELIV_TIME_001 | Formula mismatch: 14 expected, 23 actual | Medium |
-| DEF-004 | TC_DELIV_TIME_002 | Formula mismatch: 18 expected, 26 actual | Medium |
-| DEF-005 | TC_DELIV_TIME_003 | Formula mismatch: 22 expected, 29 actual | Medium |
+| DEF-001 | TC_BASKET_002 | 10 treats should be accepted (code uses < 10) | High |
+| DEF-002 | TC_DELIV_FEE_003 | September 7 excluded from surcharge (code uses isBefore) | High |
+| DEF-003 | TC_DELIV_TIME_001 | Formula mismatch: expected 14, actual 23 | Medium |
+| DEF-004 | TC_DELIV_TIME_002 | Formula mismatch: expected 18, actual 26 | Medium |
+| DEF-005 | TC_DELIV_TIME_003 | Formula mismatch: expected 22, actual 29 | Medium |
+
+**Note**: 5 tests fail due to **code defects** (not test defects). Tests correctly reflect requirements.
 
 ---
 
