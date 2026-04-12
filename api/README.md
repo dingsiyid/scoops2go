@@ -334,7 +334,3 @@ Based on requirements-based testing (tests designed from requirements, not code)
 | 12 | Cherry | TOPPING | £0.50 |
 
 ---
-
-*Document Version: 2.0*
-*Generated: 2026-04-10*
-*Based on Test Code Analysis*

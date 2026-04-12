@@ -143,7 +143,7 @@ Each test is designed to be independent:
 ```bash
 cd api
 # Using Java 21
-$env:JAVA_HOME="D:\Program Files\JetBrains\IntelliJ IDEA 2025.2.1\jbr"; $env:PATH="$env:JAVA_HOME\bin;$env:PATH"
+#$env:JAVA_HOME="D:\Program Files\JetBrains\IntelliJ IDEA 2025.2.1\jbr"; $env:PATH="$env:JAVA_HOME\bin;$env:PATH"
 .\mvnw.cmd spring-boot:run
 ```
 
