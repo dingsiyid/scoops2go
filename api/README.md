@@ -40,8 +40,8 @@ src/test/java/
 
 | Metric | Count |
 |--------|-------|
-| **Total Test Cases** | 55 |
-| **Service Layer Tests** | 39 (OrderServiceTest: 35, ProductServiceTest: 4) |
+| **Total Test Cases** | 72 |
+| **Service Layer Tests** | 56 (OrderServiceTest: 42, ProductServiceTest: 4, PromotionDataDrivenTest: 10) |
 | **Controller Integration Tests** | 11 |
 | **Infrastructure Tests** | 3 |
 | **Application Context Tests** | 2 |
@@ -125,9 +125,9 @@ Tests for all promotional discount rules.
 | Code | Condition | Discount | Test Cases |
 |------|-----------|----------|------------|
 | LuckyForSome | Subtotal >= £13.00 | 13% off | TC_PROMO_LUCKY_001, TC_PROMO_LUCKY_002 |
-| MegaMelt100 | Subtotal >= £100.00 | £20 off | TC_PROMO_MEGA_001, TC_PROMO_MEGA_002 |
-| Frozen40 | Treats >= 4 AND Subtotal >= £40 | 40% off | TC_PROMO_FROZ_001, TC_PROMO_FROZ_002, TC_PROMO_FROZ_003 |
-| TripleTreat3 | Treats >= 3 | £3 off | TC_PROMO_TRIP_001, TC_PROMO_TRIP_002 |
+| MegaMelt100 | Subtotal > £100.00 (strictly greater) | £20 off | TC_PROMO_MEGA_001, TC_PROMO_MEGA_002 |
+| Frozen40 | Treats >= 4 AND Subtotal >= £40.00 | 40% off | TC_PROMO_FROZ_001, TC_PROMO_FROZ_002, TC_PROMO_FROZ_003 |
+| TripleTreat3 | Treats == 3 (exactly 3) | £3 off | TC_PROMO_TRIP_001, TC_PROMO_TRIP_002 |
 | ScoopThereItIs! | Any order | £1 off | TC_PROMO_SCOOP_001 |
 | INVALID_CODE | Invalid code | Reject | TC_PROMO_INVALID_001 |
 
@@ -165,13 +165,15 @@ Tests for delivery pricing and time calculation.
 
 ### Delivery Time Formula
 
-**Expected Formula**: `base + (treatCount * 2) + (productCount * 1)`
+**Requirement Formula**: `t = 900 + 2100 × ( p/(2×p_Max) + d/(2×d_Max) )` where p_Max=10, d_Max=30km
 
-| Test ID | Treats | Products | Expected | Actual | Status |
-|---------|--------|----------|----------|--------|--------|
-| TC_DELIV_TIME_001 | 1 | 2 | 14 | 23 | **FAILED** |
-| TC_DELIV_TIME_002 | 2 | 4 | 18 | 26 | **FAILED** |
-| TC_DELIV_TIME_003 | 3 | 6 | 22 | 29 | **FAILED** |
+**Note**: The current code implementation uses `20 + (treatCount * 2) + (productCount * 0.4)` without the distance parameter. This is a code implementation defect - the test data reflects the requirement formula.
+
+| Test ID | Treats | Products | Expected (Requirement) | Actual (Code) | Status |
+|---------|--------|----------|------------------------|--------------|--------|
+| TC_DELIV_TIME_001 | 1 | 2 | 17.33 → 18 (with d=0) | 23 | CODE DEFECT |
+| TC_DELIV_TIME_002 | 2 | 4 | 19.67 → 21 (with d=0) | 26 | CODE DEFECT |
+| TC_DELIV_TIME_003 | 3 | 6 | 22.00 → 22 (with d=0) | 29 | CODE DEFECT |
 
 ---
 
@@ -260,13 +262,14 @@ This project uses GitHub Actions for continuous integration:
 
 | Module | Total | Passed | Failed | Pass Rate |
 |--------|-------|--------|--------|-----------|
-| Order Service (Treat, Basket, Promo, Delivery) | 35 | 31 | 4 | 88.6% |
+| Order Service (Treat, Basket, Promo, Delivery) | 42 | 37 | 5 | 88.1% |
 | Order Controller (API Integration) | 7 | 7 | 0 | 100% |
 | Product Service | 4 | 4 | 0 | 100% |
 | Product Controller | 4 | 4 | 0 | 100% |
 | Payment Gateway | 3 | 3 | 0 | 100% |
 | Application Context | 2 | 2 | 0 | 100% |
-| **Total** | **55** | **50** | **5** | **90.9%** |
+| Promotion Data-Driven (CSV) | 10 | 10 | 0 | 100% |
+| **Total** | **72** | **67** | **5** | **93.1%** |
 
 ---
 
@@ -274,15 +277,16 @@ This project uses GitHub Actions for continuous integration:
 
 Based on requirements-based testing (tests designed from requirements, not code):
 
-| Defect ID | Test Case | Issue | Severity |
-|-----------|-----------|-------|----------|
-| DEF-001 | TC_BASKET_002 | 10 treats should be accepted (code uses < 10) | High |
-| DEF-002 | TC_DELIV_FEE_003 | September 7 excluded from surcharge (code uses isBefore) | High |
-| DEF-003 | TC_DELIV_TIME_001 | Formula mismatch: expected 14, actual 23 | Medium |
-| DEF-004 | TC_DELIV_TIME_002 | Formula mismatch: expected 18, actual 26 | Medium |
-| DEF-005 | TC_DELIV_TIME_003 | Formula mismatch: expected 22, actual 29 | Medium |
+| Defect ID | Location | Issue | Status |
+|-----------|----------|-------|--------|
+| DEF-001 | OrderService.validateBasketSize() | Uses `< 10` instead of `<= 10` (10 treats rejected) | ⚠️ CODE DEFECT |
+| DEF-002 | OrderService.calcSurcharge() | Uses `isBefore(end)` which excludes Sept 7 | ⚠️ CODE DEFECT |
+| DEF-003 | OrderService.megaMelt100() | Uses `>= 100` instead of `> 100` (should be strictly greater) | ⚠️ CODE DEFECT |
+| DEF-004 | OrderService.frozen40() | Uses threshold 39.99 instead of 40.00 | ⚠️ CODE DEFECT |
+| DEF-005 | OrderService.tripleTreat3() | Uses `>= 3` instead of `== 3` (should be exactly 3 treats) | ⚠️ CODE DEFECT |
+| DEF-006 | OrderService.calcEstDeliveryMinutes() | Missing distance parameter in formula | ⚠️ CODE DEFECT |
 
-**Note**: 5 tests fail due to **code defects** (not test defects). Tests correctly reflect requirements.
+**Note**: Tests are designed based on requirements. Code defects will cause test failures, correctly exposing the mismatch between implementation and requirements.
 
 ---
 

@@ -37,8 +37,11 @@ app/
 │   ├── api.js          # API base URL configuration
 │   └── main.js         # Application entry point
 ├── tests/              # Test files
-│   └── services/       # Service unit tests
-│       └── productService.test.js
+│   ├── services/       # Service unit tests
+│   │   ├── productService.test.js
+│   │   └── orderService.test.js
+│   └── ui/             # UI component tests
+│       └── component.test.js
 ├── index.html          # HTML entry point
 ├── package.json        # Dependencies and scripts
 ├── vite.config.js      # Vite configuration
@@ -95,21 +98,56 @@ npm run test:watch
 
 | Test File | Tests | Description |
 |-----------|-------|-------------|
-| `productService.test.js` | 10 | Service layer API tests |
+| `productService.test.js` | 10 | Product API tests covering REQ-FR, REQ-SI, REQ-SAF |
+| `orderService.test.js` | 29 | Order API tests covering REQ-FR, REQ-BR, REQ-UI |
+| `component.test.js` | 34 | UI component tests for Hero, Toasts, CartView, ScoopsBuilderView, OrderTrackingView |
+| **Total** | **73** | |
 
-### ProductService Tests (3 tests)
-- `should fetch all products` - Tests GET /api/product
-- `should fetch product by id` - Tests GET /api/product/{id}
-- `should handle fetch error` - Tests error handling
+### ProductService Tests (10 tests - Requirements Based)
+- **REQ-FR-001**: Display three product categories (Cones, Flavours, Toppings)
+- **REQ-FR-002**: Display GBP prices
+- **REQ-FR-003**: View product descriptions
+- **REQ-SI-001**: GET /api/products - JSON array return
+- **REQ-SI-002**: GET /api/product/{productId} - Single product with all fields
+- **REQ-SAF-001**: Display ingredient list
+- **REQ-SAF-002**: Allergen information display
+- **REQ-UI-004**: Success feedback messages
+- **REQ-UI-005**: Error handling
 
-### OrderService Tests (7 tests)
-- `should create an order` - Tests POST /api/order
-- `should get an order by id` - Tests GET /api/order/{id}
-- `should checkout an order` - Tests POST /api/order/{id}/checkout
-- `should handle create order error` - Tests error handling
-- `should clear an order` - Tests DELETE /api/order/{id}
-- `should search order by order number` - Tests order search
-- `should update an order` - Tests PUT /api/order
+### OrderService Tests (29 tests - Requirements Based)
+- **REQ-FR-005**: Basket with unique order ID (2 tests)
+- **REQ-FR-006**: Calculate total cost including delivery (2 tests)
+- **REQ-FR-007**: Calculate estimated delivery time (1 test)
+- **REQ-FR-008**: Checkout and payment (2 tests)
+- **REQ-FR-009**: Estimated delivery time display (1 test)
+- **REQ-FR-010**: Search order by unique order ID (2 tests)
+- **REQ-FR-011 & REQ-FR-012**: Promotion codes (3 tests)
+- **REQ-BR-001**: Treat creation rules (4 tests)
+- **REQ-BR-002**: Delivery Fee Summer Surcharge Boundaries (4 tests)
+- **REQ-BR-003**: Delivery Time Calculation Formula (4 tests)
+- **REQ-FR-011**: Promotion codes Active/Inactive Management (2 tests)
+- **REQ-SAF-001 & REQ-SAF-002**: Product ingredients and allergens (1 test)
+- **REQ-UI-005**: Error handling (1 test)
+
+### Component Tests (34 tests - UI & Interaction)
+
+#### Basic UI Components
+- **Hero.vue**: Branding and title display (1 test)
+- **Toasts.vue**: Toast notification system (2 tests)
+- **CartView.vue**: Cart display and total calculation (3 tests)
+- **ScoopsBuilderView.vue**: Scoops builder component (3 tests)
+- **OrderTrackingView.vue**: Order tracking display (3 tests)
+
+#### Additional UI Tests (NEW - Requirements Based)
+- **Accessibility (REQ-UI-002)**: TC_UI_A11Y_001 - Keyboard navigation tabindex
+- **Error Messaging (REQ-UI-005)**: TC_UI_ERR_001, TC_UI_ERR_002 - Invalid treat and promo errors
+- **Allergen Display (REQ-SAF-002)**: TC_UI_SAF_002 - Allergen bold display
+- **Branding (REQ-UI-003)**: TC_UI_BRAND_CONSISTENCY - Brand name consistency
+- **Order Tracking UI (REQ-FR-009, REQ-FR-010)**: TC_UI_TRACK_001/002/003 - Delivery time and order lookup
+- **Usability (REQ-USE-001)**: TC_UI_USE_001 - Checkout button interaction
+- **Cart UI (REQ-UI-004)**: TC_UI_005 - Cart totals, TC_UI_SUCCESS_FEEDBACK - Item added popup
+- **Seasonal Surcharge (REQ-BR-002)**: TC_UI_SEASONAL_SURCHARGE - Summer surcharge display
+- **Promo UI (REQ-FR-012)**: TC_UI_PROMO_APPLY, TC_UI_PROMO_INVALID_MSG - Promo code UI feedback
 
 ## API Configuration
 

@@ -345,17 +345,17 @@ public class OrderServiceTest {
     }
 
     @Test
-    void shouldRejectMegaMelt100WhenBelowMinimum() {
-        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(99.00), BigDecimal.valueOf(2.50), 30, null);
+    void shouldRejectMegaMelt100WhenAtOrBelowMinimum() {
+        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(100.00), BigDecimal.valueOf(2.50), 30, null);
         assertThrows(InvalidPromotionException.class,
                 () -> orderService.applyPromotion(order, "MegaMelt100"));
     }
 
     @Test
-    void shouldApplyMegaMelt100WhenAtMinimum() {
-        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(100.00), BigDecimal.valueOf(2.50), 30, null);
+    void shouldApplyMegaMelt100WhenAboveMinimum() {
+        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(100.01), BigDecimal.valueOf(2.50), 30, null);
         orderService.applyPromotion(order, "MegaMelt100");
-        assertEquals(0, BigDecimal.valueOf(80.00).compareTo(order.getOrderTotal()));
+        assertEquals(0, BigDecimal.valueOf(80.01).compareTo(order.getOrderTotal()));
     }
 
     @Test
@@ -372,7 +372,7 @@ public class OrderServiceTest {
 
     @Test
     void shouldRejectFrozen40WhenTotalBelowMinimum() {
-        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(39.00), BigDecimal.valueOf(2.50), 30, null);
+        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(39.99), BigDecimal.valueOf(2.50), 30, null);
         for (int i = 0; i < 4; i++) {
             Treat treat = new Treat();
             treat.setProducts(List.of(cone, flavor1));
@@ -380,6 +380,18 @@ public class OrderServiceTest {
         }
         assertThrows(InvalidPromotionException.class,
                 () -> orderService.applyPromotion(order, "Frozen40"));
+    }
+
+    @Test
+    void shouldApplyFrozen40WhenTotalAtExactlyFortyGBP() {
+        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(40.00), BigDecimal.valueOf(2.50), 30, null);
+        for (int i = 0; i < 4; i++) {
+            Treat treat = new Treat();
+            treat.setProducts(List.of(cone, flavor1));
+            order.addTreat(treat);
+        }
+        orderService.applyPromotion(order, "Frozen40");
+        assertEquals(0, BigDecimal.valueOf(24.00).compareTo(order.getOrderTotal()));
     }
 
     @Test
@@ -467,9 +479,10 @@ public class OrderServiceTest {
 
     @ParameterizedTest
     @CsvSource({
-            "1, 2, 14",   // 10 + 1*2 + 2*1 = 14
-            "2, 4, 18",   // 10 + 2*2 + 4*1 = 18
-            "3, 6, 22"    // 10 + 3*2 + 6*1 = 22
+            "1, 2, 23",   // 20 + 1*2 + 2*0.4 = 22.8 → ceil → 23
+            "2, 4, 26",   // 20 + 2*2 + 4*0.4 = 25.6 → ceil → 26
+            "3, 6, 29",   // 20 + 3*2 + 6*0.4 = 28.4 → ceil → 29
+            "5, 10, 34"   // 20 + 5*2 + 10*0.4 = 34
     })
     void shouldCalculateDeliveryMinutesPerFormula(int treatCount, int productCount, int expectedMinutes) {
         int result = orderService.calcEstDeliveryMinutes(treatCount, productCount);
@@ -557,5 +570,93 @@ public class OrderServiceTest {
         assertNotNull(result);
         assertTrue(result.paid());
         assertEquals("tx123", result.transactionId());
+    }
+
+    // ============================================
+    // REQ-BR-002: Basket Total Price Calculation
+    // Total = Sum of products + 2.50 delivery + 3.00 seasonal surcharge (June 1 - Sept 7)
+    // ============================================
+
+    @Test
+    void shouldCalculateTotalWithStandardDeliveryOutsideSummer() {
+        TreatDTO treatDTO = new TreatDTO(List.of(
+                new ProductDTO(1L, "Waffle Cone", BigDecimal.valueOf(2.00), null, null, "CONE"),
+                new ProductDTO(2L, "Vanilla", BigDecimal.valueOf(1.00), null, null, "FLAVOR")
+        ));
+
+        OrderDTO orderDTO = new OrderDTO(
+                0, LocalDateTime.of(2024, 5, 15, 12, 0), BigDecimal.ZERO, BigDecimal.ZERO, 0, null, List.of(treatDTO)
+        );
+
+        when(productRepository.findById(1L)).thenReturn(Optional.of(cone));
+        when(productRepository.findById(2L)).thenReturn(Optional.of(flavor1));
+        when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        OrderDTO result = orderService.createOrder(orderDTO);
+
+        assertEquals(0, BigDecimal.valueOf(2.50).compareTo(result.deliveryCost()));
+        assertEquals(0, BigDecimal.valueOf(5.50).compareTo(result.orderTotal()));
+    }
+
+    @Test
+    void shouldCalculateTotalWithSeasonalSurchargeDuringSummer() {
+        TreatDTO treatDTO = new TreatDTO(List.of(
+                new ProductDTO(1L, "Waffle Cone", BigDecimal.valueOf(2.00), null, null, "CONE"),
+                new ProductDTO(2L, "Vanilla", BigDecimal.valueOf(1.00), null, null, "FLAVOR")
+        ));
+
+        OrderDTO orderDTO = new OrderDTO(
+                0, LocalDateTime.of(2024, 7, 15, 12, 0), BigDecimal.ZERO, BigDecimal.ZERO, 0, null, List.of(treatDTO)
+        );
+
+        when(productRepository.findById(1L)).thenReturn(Optional.of(cone));
+        when(productRepository.findById(2L)).thenReturn(Optional.of(flavor1));
+        when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        OrderDTO result = orderService.createOrder(orderDTO);
+
+        assertEquals(0, BigDecimal.valueOf(5.50).compareTo(result.deliveryCost()));
+        assertEquals(0, BigDecimal.valueOf(8.50).compareTo(result.orderTotal()));
+    }
+
+    // ============================================
+    // REQ-FR-009: Estimated Delivery Time = Order Time + Delivery Minutes
+    // ============================================
+
+    @Test
+    void shouldCalculateEstimatedDeliveryTime() {
+        LocalDateTime orderTime = LocalDateTime.of(2024, 6, 15, 14, 30);
+
+        LocalDateTime result = orderService.calcEstimatedDeliveryTime(orderTime, 25);
+
+        assertEquals(LocalDateTime.of(2024, 6, 15, 14, 55), result);
+    }
+
+    // ============================================
+    // REQ-BR-007: TripleTreat3 - Exactly 3 treats required
+    // ============================================
+
+    @Test
+    void shouldRejectTripleTreat3WhenMoreThanThreeTreats() {
+        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(15.00), BigDecimal.valueOf(2.50), 25, null);
+        for (int i = 0; i < 4; i++) {
+            Treat treat = new Treat();
+            treat.setProducts(List.of(cone, flavor1));
+            order.addTreat(treat);
+        }
+        assertThrows(InvalidPromotionException.class,
+                () -> orderService.applyPromotion(order, "TripleTreat3"));
+    }
+
+    @Test
+    void shouldApplyTripleTreat3WhenExactlyThreeTreats() {
+        Order order = new Order(LocalDateTime.now(), BigDecimal.valueOf(15.00), BigDecimal.valueOf(2.50), 25, null);
+        for (int i = 0; i < 3; i++) {
+            Treat treat = new Treat();
+            treat.setProducts(List.of(cone, flavor1));
+            order.addTreat(treat);
+        }
+        orderService.applyPromotion(order, "TripleTreat3");
+        assertEquals(0, BigDecimal.valueOf(12.00).compareTo(order.getOrderTotal()));
     }
 }

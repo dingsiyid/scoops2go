@@ -1,0 +1,11 @@
+treatCount,minTotal,maxTotal,expectedPromotion,expectedDiscount
+1,12.99,12.99,NONE,0.00
+1,13.00,13.00,LuckyForSome,13
+2,39.99,39.99,NONE,0.00
+2,40.00,40.00,Frozen40,40
+3,99.99,99.99,NONE,0.00
+3,100.00,100.00,MegaMelt100,20
+3,3.00,3.00,TripleTreat3,3
+5,50.00,50.00,Frozen40,40
+9,135.00,135.00,MegaMelt100,20
+11,165.00,165.00,NONE,0.00
