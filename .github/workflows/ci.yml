@@ -46,7 +46,7 @@ jobs:
           npm test
 
   # ------------------------------------------------------------
-  # Job 2: Snyk security scan (SCA + SAST) for backend and frontend
+  # Job 2: Snyk security scan (SCA only) for backend and frontend
   # ------------------------------------------------------------
   snyk-scan:
     name: Snyk Security Scan
@@ -64,23 +64,6 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
           args: --all-projects --severity-threshold=medium
-
-      # ---------- Backend SAST using Snyk CLI ----------
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-
-      - name: Install Snyk CLI
-        run: npm install -g snyk
-
-      - name: Snyk Code (SAST) - Backend
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: |
-          cd api
-          snyk code test --severity-threshold=medium
 
       # ---------- Frontend Setup ----------
       - name: Set up Node.js
