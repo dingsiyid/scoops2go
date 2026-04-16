@@ -52,6 +52,7 @@ jobs:
     name: Snyk Security Scan
     runs-on: ubuntu-latest
     needs: build-and-test   # Only runs if build-and-test succeeds
+    if: always()
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
