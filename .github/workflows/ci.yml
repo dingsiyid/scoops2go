@@ -2,87 +2,79 @@ name: CI Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main ]
 
 jobs:
-  backend-test:
-    name: Backend Tests (Java 21)
+  build-and-test:
+    name: Build and Test
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: maven
+    - uses: actions/checkout@v4
+    
+    # Setup Java 21
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+    
+    # Build and test backend
+    - name: Build and test backend
+      run: |
+        cd api
+        ./mvnw clean test
+    
+    # Setup Node.js
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+    
+    # Install dependencies and test frontend
+    - name: Test frontend
+      run: |
+        cd app
+        npm install
+        npm test
 
-      - name: Run Backend Tests
-        run: |
-          cd api
-          chmod +x mvnw
-          ./mvnw clean test
-        continue-on-error: false
-
-  frontend-test:
-    name: Frontend Tests (Node.js 20)
+  snyk-scan:
+    name: Snyk Security Scan
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
+    needs: build-and-test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: app/package-lock.json
-      - name: Install dependencies
-        run: cd app && npm install
-      - name: Run Frontend Tests
-        run: cd app && npm test
-        continue-on-error: false
-
-  security-scan:
-    name: Security Scan (Snyk)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: snyk/actions/node@master
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        continue-on-error: true
-
-  build-check:
-    name: Build Verification
-    runs-on: ubuntu-latest
-    needs: [backend-test, frontend-test]
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: maven
-      - name: Build Backend
-        run: |
-          cd api
-          chmod +x mvnw
-          ./mvnw clean package -DskipTests
-      - name: Verify Frontend Build
-        run: |
-          cd app
-          npm run build
+    - uses: actions/checkout@v4
+    
+    # Setup Java 21
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+    
+    # Setup Node.js
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+    
+    # Install Snyk CLI
+    - name: Install Snyk CLI
+      run: npm install -g snyk
+    
+    # Authenticate Snyk
+    - name: Authenticate Snyk
+      run: snyk auth ${{ secrets.SNYK_TOKEN }}
+    
+    # Scan backend
+    - name: Scan backend dependencies
+      run: |
+        cd api
+        snyk test --all-projects --severity-threshold=medium
+    
+    # Scan frontend
+    - name: Scan frontend dependencies
+      run: |
+        cd app
+        snyk test --severity-threshold=medium

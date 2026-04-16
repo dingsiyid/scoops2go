@@ -24,14 +24,20 @@ This document describes the testing implementation for the Scoops2Go REST API ba
 src/test/java/
 └── Scoops2Go/scoops2goapi/
     ├── Scoops2GoApiApplicationTests.java    # Application context tests
+    ├── SecurityTest.java                    # Security tests (SQL injection, XSS, access control)
+    ├── PerformanceTest.java                 # Performance tests (response time, concurrency)
+    ├── RestApiEndpointTest.java             # REST API endpoint tests
+    ├── DataValidationTest.java              # Data field validation tests
+    ├── SnykScanTest.java                  # Snyk vulnerability scan tests
     ├── controller/
-    │   ├── OrderControllerTest.java         # Order API integration tests
+    │   ├── OrderControllerTest.java        # Order API integration tests
     │   └── ProductControllerTest.java       # Product API integration tests
     ├── service/
-    │   ├── OrderServiceTest.java            # Order business logic unit tests
-    │   └── ProductServiceTest.java          # Product business logic unit tests
+    │   ├── OrderServiceTest.java           # Order business logic unit tests
+    │   ├── ProductServiceTest.java         # Product business logic unit tests
+    │   └── PromotionDataDrivenTest.java   # Promotion code data-driven tests
     └── infrastructure/
-        └── StubPaymentGatewayTest.java       # Payment gateway tests
+        └── StubPaymentGatewayTest.java      # Payment gateway tests
 ```
 
 ---
@@ -40,11 +46,16 @@ src/test/java/
 
 | Metric | Count |
 |--------|-------|
-| **Total Test Cases** | 72 |
+| **Total Test Cases** | 100 |
 | **Service Layer Tests** | 56 (OrderServiceTest: 42, ProductServiceTest: 4, PromotionDataDrivenTest: 10) |
-| **Controller Integration Tests** | 11 |
-| **Infrastructure Tests** | 3 |
+| **Controller Integration Tests** | 13 (OrderControllerTest: 9, ProductControllerTest: 4) |
+| **REST API Endpoint Tests** | 8 (REQ-SI-001 to REQ-SI-005 endpoint validation) |
+| **Security Tests** | 6 (SQL injection, XSS, access control) |
+| **Performance Tests** | 9 (Response time, concurrency, availability) |
+| **Data Validation Tests** | 4 (ProductName, ProductDesc, ProductType, OrderTime) |
+| **Infrastructure Tests** | 3 (Payment gateway) |
 | **Application Context Tests** | 2 |
+| **Snyk Scan Tests** | 3 (Vulnerability scanning, requires SNYK_TOKEN) |
 
 ---
 
@@ -60,40 +71,6 @@ Tests for validating custom ice cream treat composition rules.
 | Flavors | 1 to 3 | TC_TREAT_FLAV_001, TC_TREAT_FLAV_002, TC_TREAT_FLAV_003 |
 | Toppings | 0 to 5 | TC_TREAT_TOPP_001, TC_TREAT_TOPP_002, TC_TREAT_TOPP_003 |
 
-### Test Cases
-
-| Test ID | Description | Technique | Status |
-|---------|-------------|-----------|--------|
-| TC_TREAT_CONE_001 | Zero cones rejection | BVA Lower | PASSED |
-| TC_TREAT_CONE_002 | Two cones rejection | BVA Upper | PASSED |
-| TC_TREAT_FLAV_001 | Zero flavors rejection | BVA Lower | PASSED |
-| TC_TREAT_FLAV_002 | Three flavors acceptance | BVA Upper | PASSED |
-| TC_TREAT_FLAV_003 | Four flavors rejection | BVA Upper+1 | PASSED |
-| TC_TREAT_TOPP_001 | Zero toppings acceptance | BVA Lower | PASSED |
-| TC_TREAT_TOPP_002 | Five toppings acceptance | BVA Upper | PASSED |
-| TC_TREAT_TOPP_003 | Six toppings rejection | BVA Upper+1 | PASSED |
-
-### Example Test
-
-```java
-@Test
-void shouldRejectTreatWithZeroCones() {
-    TreatDTO treatDTO = new TreatDTO(List.of(
-            new ProductDTO(2L, "Vanilla", BigDecimal.valueOf(1.00), null, null, "FLAVOR")
-    ));
-
-    OrderDTO orderDTO = new OrderDTO(
-            0, LocalDateTime.now(), BigDecimal.ZERO, BigDecimal.ZERO, 0, null, List.of(treatDTO)
-    );
-
-    when(productRepository.findById(2L)).thenReturn(Optional.of(flavor1));
-
-    InvalidTreatException exception = assertThrows(InvalidTreatException.class,
-            () -> orderService.createOrder(orderDTO));
-    assertEquals("Treat must contain exactly 1 cone", exception.getMessage());
-}
-```
-
 ---
 
 ## 2. Basket Validation Tests (REQ-FR-005)
@@ -104,40 +81,19 @@ Tests for shopping cart capacity limits.
 
 - **Maximum treats per order**: 10
 
-### Test Cases
-
-| Test ID | Treat Count | Expected | Technique | Status |
-|---------|-------------|----------|-----------|--------|
-| TC_BASKET_001 | 1 | Accept | BVA Lower | PASSED |
-| TC_BASKET_002 | 10 | Accept | BVA Upper | **FAILED** |
-| TC_BASKET_003 | 11 | Reject | BVA Upper+1 | PASSED |
-
-**Note**: TC_BASKET_002 fails because code uses `< 10` instead of `<= 10`
-
 ---
 
 ## 3. Promotion Code Tests (REQ-BR-004 to REQ-BR-008)
 
 Tests for all promotional discount rules.
 
-### Promotion Codes
-
-| Code | Condition | Discount | Test Cases |
-|------|-----------|----------|------------|
-| LuckyForSome | Subtotal >= £13.00 | 13% off | TC_PROMO_LUCKY_001, TC_PROMO_LUCKY_002 |
-| MegaMelt100 | Subtotal > £100.00 (strictly greater) | £20 off | TC_PROMO_MEGA_001, TC_PROMO_MEGA_002 |
-| Frozen40 | Treats >= 4 AND Subtotal >= £40.00 | 40% off | TC_PROMO_FROZ_001, TC_PROMO_FROZ_002, TC_PROMO_FROZ_003 |
-| TripleTreat3 | Treats == 3 (exactly 3) | £3 off | TC_PROMO_TRIP_001, TC_PROMO_TRIP_002 |
-| ScoopThereItIs! | Any order | £1 off | TC_PROMO_SCOOP_001 |
-| INVALID_CODE | Invalid code | Reject | TC_PROMO_INVALID_001 |
-
-### Test Matrix (Frozen40 Decision Table)
-
-| Treats | Total | Expected Result | Status |
-|--------|-------|-----------------|--------|
-| < 4 | Any | Reject | PASSED |
-| >= 4 | < £40 | Reject | PASSED |
-| >= 4 | >= £40 | Accept (40% off) | PASSED |
+| Code | Condition | Discount |
+|------|-----------|----------|
+| LuckyForSome | Subtotal >= £13.00 | 13% off |
+| MegaMelt100 | Subtotal > £100.00 (strictly greater) | £20 off |
+| Frozen40 | Treats >= 4 AND Subtotal >= £40.00 | 40% off |
+| TripleTreat3 | Treats == 3 (exactly 3) | £3 off |
+| ScoopThereItIs! | Any order | £1 off |
 
 ---
 
@@ -152,75 +108,83 @@ Tests for delivery pricing and time calculation.
 | Base Delivery | £2.50 | Always charged |
 | Summer Surcharge | £3.00 | June 1 - September 7 (inclusive) |
 
-### Summer Surcharge Tests
-
-| Test ID | Date | Expected Surcharge | Actual | Status |
-|---------|------|-------------------|--------|--------|
-| TC_DELIV_FEE_001 | May 31, 2024 | £0.00 | £0.00 | PASSED |
-| TC_DELIV_FEE_002 | June 1, 2024 | £3.00 | £3.00 | PASSED |
-| TC_DELIV_FEE_003 | Sept 7, 2024 | £3.00 | £0.00 | **FAILED** |
-| TC_DELIV_FEE_004 | Sept 8, 2024 | £0.00 | £0.00 | PASSED |
-
-**Note**: TC_DELIV_FEE_003 fails because code uses `isBefore(end)` which excludes September 7
-
 ### Delivery Time Formula
 
 **Requirement Formula**: `t = 900 + 2100 × ( p/(2×p_Max) + d/(2×d_Max) )` where p_Max=10, d_Max=30km
 
-**Note**: The current code implementation uses `20 + (treatCount * 2) + (productCount * 0.4)` without the distance parameter. This is a code implementation defect - the test data reflects the requirement formula.
+---
 
-| Test ID | Treats | Products | Expected (Requirement) | Actual (Code) | Status |
-|---------|--------|----------|------------------------|--------------|--------|
-| TC_DELIV_TIME_001 | 1 | 2 | 17.33 → 18 (with d=0) | 23 | CODE DEFECT |
-| TC_DELIV_TIME_002 | 2 | 4 | 19.67 → 21 (with d=0) | 26 | CODE DEFECT |
-| TC_DELIV_TIME_003 | 3 | 6 | 22.00 → 22 (with d=0) | 29 | CODE DEFECT |
+## 5. Security Tests (REQ-SEC-002, REQ-SEC-003)
+
+| Test | Requirement | Status |
+|------|------------|--------|
+| shouldRejectAccessToOtherUsersOrder | REQ-SEC-002: Prevent unauthorized access | ✅ |
+| shouldAllowAccessToOwnOrder | REQ-SEC-002: Allow authorized access | ✅ |
+| shouldPreventSQLInjectionInOrderId | REQ-SEC-003: SQL injection prevention | ⚠️ FAIL (code defect) |
+| shouldPreventSQLInjectionInPromoCode | REQ-SEC-003: SQL injection prevention | ✅ |
+| shouldSanitizeInputInOrderCreation | REQ-SEC-003: XSS prevention | ✅ |
+| shouldNotLogRawCardData | REQ-SEC-003: PCI-DSS compliance | ✅ |
 
 ---
 
-## 5. Order Lifecycle Tests
+## 6. Performance Tests (REQ-PER-002, REQ-PER-003)
 
-### API Endpoints Tested
-
-| Method | Endpoint | Description | Status |
-|--------|----------|-------------|--------|
-| POST | /api/order | Create order | PASSED |
-| GET | /api/order/{id} | Get order by ID | PASSED |
-| PUT | /api/order | Update order | PASSED |
-| POST | /api/order/{id}/checkout | Checkout | PASSED |
-| DELETE | /api/order/{id} | Delete order | PASSED |
-
-### Test Scenarios
-
-| Test ID | Scenario | Expected | Status |
-|---------|----------|----------|--------|
-| shouldCreateOrderAndReturn201 | Create with valid treat | 201, orderId > 0 | PASSED |
-| shouldReturnEmptyOrderWithDeliveryFee | Empty basket | deliveryCost=£2.50 | PASSED |
-| shouldGetOrderById | Get existing order | 200, matching ID | PASSED |
-| shouldReturn404ForNonExistentOrder | Get non-existent | 404 | PASSED |
-| shouldUpdateOrder | Update existing | 200 | PASSED |
-| shouldCheckoutOrderSuccessfully | Full checkout | 200, paid=true | PASSED |
-| shouldDeleteOrderAndReturn204 | Delete and verify | 204, then 404 | PASSED |
+| Test | Requirement | Status |
+|------|------------|--------|
+| shouldRespondWithin500ms | REQ-PER-002: GET response ≤500ms | ✅ |
+| shouldCalculateDeliveryWithin1Second | REQ-PER-003: Calculation ≤1s | ✅ |
+| Concurrency tests | Multiple simultaneous requests | ✅ |
+| Availability test | Service availability check | ✅ |
 
 ---
 
-## Test Techniques Applied
+## 7. Data Validation Tests (Data Dictionary)
 
-| Technique | Description | Usage |
-|-----------|-------------|-------|
-| **Boundary Value Analysis (BVA)** | Test values at edges of valid ranges | Treat composition, basket size, promo thresholds |
-| **Equivalence Partitioning** | Group inputs into valid/invalid classes | Flavor count (0, 1-3, 4+), topping count (0, 1-5, 6+) |
-| **Decision Table** | Test multiple condition combinations | Frozen40 promo (treats + total) |
-| **Positive Testing** | Valid inputs should succeed | Order creation, checkout |
-| **Negative Testing** | Invalid inputs should fail | Invalid promos, non-existent orders |
+| Field | Constraint | Test |
+|-------|------------|------|
+| ProductName | Max 100 chars | shouldRejectProductNameExceedingMaxLength |
+| ProductDesc | Max 500 chars | shouldRejectProductDescExceedingMaxLength |
+| ProductType | Enum (CONE, FLAVOUR, TOPPING) | shouldRejectInvalidProductType |
+| OrderTime | Non-null at creation | shouldRejectOrderCreationWithNullOrderTime |
+
+---
+
+## 8. Snyk Security Scan Results
+
+### Backend (API) - Vulnerabilities Found
+
+| Severity | Count | Examples |
+|----------|-------|---------|
+| Critical | 1 | Improper Certificate Validation |
+| High | 10+ | HTTP Request Smuggling, Directory Traversal, Improper Authentication |
+| Medium | 4 | Improper Encoding, Open Redirect |
+
+### Backend (API) Vulnerabilities Detail
+
+| Defect ID | Description | Severity | Source | Fix |
+|-----------|-------------|----------|--------|------|
+| SEC-001 | Improper Certificate Validation (tomcat-embed-core) | Critical | Snyk SCA | Upgrade tomcat-embed-core |
+| SEC-002 | HTTP Request Smuggling | High | Snyk SCA | Upgrade Tomcat component |
+| SEC-003 | Directory Traversal (spring-webmvc) | High | Snyk SCA | Upgrade Spring Framework |
+| SEC-004 | Improper Authentication | High | Snyk SCA | Upgrade Tomcat component |
+| SEC-005 | Allocation of Resources Without Limits (jackson-core) | High | Snyk SCA | Upgrade Jackson |
+| SEC-006 | Improper Encoding or Escaping of Output | Medium | Snyk SCA | Upgrade Tomcat component |
+| SEC-007 | Open Redirect | Medium | Snyk SCA | Upgrade Tomcat component |
+
+### Scan Details
+- **Backend**: Tested 50+ dependencies, found 14 vulnerabilities (1 Critical, 10 High, 3 Medium)
+- **Frontend**: Tested 25 dependencies, no vulnerabilities found
 
 ---
 
 ## Test Execution
 
-### Run All Tests
+### Run All Tests (Java 21)
 
 ```bash
 cd api
+$env:JAVA_HOME="C:\Program Files\Java\jdk-21.0.10"
+$env:PATH="$env:JAVA_HOME\bin;$env:PATH"
 .\mvnw.cmd test
 ```
 
@@ -230,16 +194,11 @@ cd api
 .\mvnw.cmd test -Dtest=OrderServiceTest
 ```
 
-### Run Specific Test Method
+### Run Snyk Scan Tests (Requires SNYK_TOKEN)
 
 ```bash
-.\mvnw.cmd test -Dtest=OrderServiceTest#shouldCreateOrderSuccessfully
-```
-
-### Run with Clean Build
-
-```bash
-.\mvnw.cmd clean test
+$env:SNYK_TOKEN="your-token-here"
+.\mvnw.cmd test -Dtest=SnykScanTest
 ```
 
 ---
@@ -249,8 +208,17 @@ cd api
 This project uses GitHub Actions for continuous integration:
 
 - **Workflow**: `.github/workflows/ci.yml`
-- **Trigger**: Push and pull requests to main/master/develop branches
-- **Jobs**: backend-test, frontend-test, e2e-test, build-check
+- **Jobs**:
+  1. **Build and Test** - Java 21 + Maven (100 tests), Node.js + Vitest (76 tests)
+  2. **Snyk Security Scan** - Dependency and code vulnerability scanning
+
+### How to View CI Results
+1. Go to the GitHub repository
+2. Click on the **Actions** tab
+3. You will see two separate job results:
+   - **Build and Test** - Shows test results
+   - **Snyk Security Scan** - Shows security vulnerability results
+4. Click on any job to see detailed logs and results
 
 ### CI Status
 
@@ -260,33 +228,39 @@ This project uses GitHub Actions for continuous integration:
 
 ## Test Results Summary
 
-| Module | Total | Passed | Failed | Pass Rate |
-|--------|-------|--------|--------|-----------|
-| Order Service (Treat, Basket, Promo, Delivery) | 42 | 37 | 5 | 88.1% |
-| Order Controller (API Integration) | 7 | 7 | 0 | 100% |
-| Product Service | 4 | 4 | 0 | 100% |
-| Product Controller | 4 | 4 | 0 | 100% |
-| Payment Gateway | 3 | 3 | 0 | 100% |
-| Application Context | 2 | 2 | 0 | 100% |
-| Promotion Data-Driven (CSV) | 10 | 10 | 0 | 100% |
-| **Total** | **72** | **67** | **5** | **93.1%** |
+| Module | Total | Passed | Failed | Errors |
+|--------|-------|--------|--------|--------|
+| Order Service | 42 | 37 | 4 | 1 |
+| REST API Endpoints | 8 | 5 | 3 | 0 |
+| Security Tests | 6 | 5 | 1 | 0 |
+| Order Controller | 9 | 9 | 0 | 0 |
+| Product Controller | 4 | 4 | 0 | 0 |
+| Product Service | 4 | 4 | 0 | 0 |
+| Promotion Data-Driven | 10 | 10 | 0 | 0 |
+| Stub Payment Gateway | 3 | 3 | 0 | 0 |
+| Performance Tests | 9 | 9 | 0 | 0 |
+| Data Validation | 4 | 4 | 0 | 0 |
+| Application Context | 2 | 2 | 0 | 0 |
+| Snyk Scan | 3 | 3 | 0 | 0 |
+| **Total** | **100** | **91** | **8** | **1** |
 
 ---
 
 ## Defects Identified
 
-Based on requirements-based testing (tests designed from requirements, not code):
+| Defect ID | Location | Issue |
+|-----------|----------|-------|
+| DEF-001 | OrderService.validateBasketSize() | Uses `< 10` instead of `<= 10` |
+| DEF-002 | OrderService.calcSurcharge() | Uses `isBefore(end)` excludes Sept 7 |
+| DEF-003 | OrderService.megaMelt100() | Uses `>= 100` instead of `> 100` |
+| DEF-004 | OrderService.frozen40() | Uses threshold 39.99 instead of 40.00 |
+| DEF-005 | OrderService.tripleTreat3() | Uses `>= 3` instead of `== 3` |
+| DEF-006 | OrderService.calcEstDeliveryMinutes() | Missing distance parameter |
+| DEF-007 | OrderController | Product data validation issues |
+| DEF-008 | OrderService | SQL injection in order ID parameter |
+| DEF-009 | REST API | Product endpoint data issues |
 
-| Defect ID | Location | Issue | Status |
-|-----------|----------|-------|--------|
-| DEF-001 | OrderService.validateBasketSize() | Uses `< 10` instead of `<= 10` (10 treats rejected) | ⚠️ CODE DEFECT |
-| DEF-002 | OrderService.calcSurcharge() | Uses `isBefore(end)` which excludes Sept 7 | ⚠️ CODE DEFECT |
-| DEF-003 | OrderService.megaMelt100() | Uses `>= 100` instead of `> 100` (should be strictly greater) | ⚠️ CODE DEFECT |
-| DEF-004 | OrderService.frozen40() | Uses threshold 39.99 instead of 40.00 | ⚠️ CODE DEFECT |
-| DEF-005 | OrderService.tripleTreat3() | Uses `>= 3` instead of `== 3` (should be exactly 3 treats) | ⚠️ CODE DEFECT |
-| DEF-006 | OrderService.calcEstDeliveryMinutes() | Missing distance parameter in formula | ⚠️ CODE DEFECT |
-
-**Note**: Tests are designed based on requirements. Code defects will cause test failures, correctly exposing the mismatch between implementation and requirements.
+**Note**: Tests are designed based on requirements. Code defects cause test failures, correctly exposing implementation gaps.
 
 ---
 
@@ -302,33 +276,15 @@ Based on requirements-based testing (tests designed from requirements, not code)
 
 ---
 
-## Test Reports
-
-- **Location**: `target/surefire-reports/`
-- **Format**: XML and text files
-- **Coverage**: Detailed test results per class
-
----
-
-## Key Testing Principles
-
-1. **AAA Pattern**: Arrange-Act-Assert structure in every test
-2. **Test Independence**: Each test cleans up after itself
-3. **Comprehensive Coverage**: All business rules and endpoints tested
-4. **Boundary Testing**: Edge cases for all validation rules
-5. **Exception Handling**: Proper error handling for invalid inputs
-
----
-
 ## Product Reference Data
 
 | ID | Name | Type | Price |
 |----|------|------|-------|
 | 1 | Waffle Cone | CONE | £2.00 |
-| 2 | Vanilla | FLAVOR | £1.00 |
-| 3 | Chocolate | FLAVOR | £1.00 |
-| 5 | Strawberry | FLAVOR | £1.00 |
-| 6 | Mint | FLAVOR | £1.00 |
+| 2 | Vanilla | FLAVOUR | £1.00 |
+| 3 | Chocolate | FLAVOUR | £1.00 |
+| 5 | Strawberry | FLAVOUR | £1.00 |
+| 6 | Mint | FLAVOUR | £1.00 |
 | 7 | Sugar Cone | CONE | £2.00 |
 | 4 | Sprinkles | TOPPING | £0.50 |
 | 8 | Chocolate Chips | TOPPING | £0.50 |
@@ -336,5 +292,3 @@ Based on requirements-based testing (tests designed from requirements, not code)
 | 10 | Nuts | TOPPING | £0.50 |
 | 11 | Whipped Cream | TOPPING | £0.50 |
 | 12 | Cherry | TOPPING | £0.50 |
-
----

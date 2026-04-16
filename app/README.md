@@ -101,7 +101,8 @@ npm run test:watch
 | `productService.test.js` | 10 | Product API tests covering REQ-FR, REQ-SI, REQ-SAF |
 | `orderService.test.js` | 29 | Order API tests covering REQ-FR, REQ-BR, REQ-UI |
 | `component.test.js` | 34 | UI component tests for Hero, Toasts, CartView, ScoopsBuilderView, OrderTrackingView |
-| **Total** | **73** | |
+| `snykScan.test.js` | 3 | Snyk security scan configuration tests |
+| **Total** | **76** | |
 
 ### ProductService Tests (10 tests - Requirements Based)
 - **REQ-FR-001**: Display three product categories (Cones, Flavours, Toppings)
@@ -149,6 +150,18 @@ npm run test:watch
 - **Seasonal Surcharge (REQ-BR-002)**: TC_UI_SEASONAL_SURCHARGE - Summer surcharge display
 - **Promo UI (REQ-FR-012)**: TC_UI_PROMO_APPLY, TC_UI_PROMO_INVALID_MSG - Promo code UI feedback
 
+## Snyk Security Scan Results
+
+### Frontend (App)
+- ✅ No vulnerabilities found
+- **Scan Details**: Tested 25 dependencies, no vulnerabilities found
+
+### Backend (API) - Summary
+- **Critical**: 1 vulnerability
+- **High**: 10 vulnerabilities
+- **Medium**: 3 vulnerabilities
+- **Total**: 14 vulnerabilities
+
 ## API Configuration
 
 The frontend connects to the backend API via:
@@ -171,3 +184,24 @@ Ensure the backend API is running at `http://localhost:8080` before starting the
 - **Product Service**: Fetch and manage products
 - **Order Service**: Create, update, checkout, and track orders
 - **Toast Service**: User notification system
+
+## CI/CD Pipeline
+
+This project uses GitHub Actions for continuous integration:
+
+- **Workflow**: `.github/workflows/ci.yml`
+- **Jobs**:
+  1. **Build and Test** - Java 21 + Maven (100 tests), Node.js + Vitest (76 tests)
+  2. **Snyk Security Scan** - Dependency and code vulnerability scanning
+
+### How to View CI Results
+1. Go to the GitHub repository
+2. Click on the **Actions** tab
+3. You will see two separate job results:
+   - **Build and Test** - Shows test results
+   - **Snyk Security Scan** - Shows security vulnerability results
+4. Click on any job to see detailed logs and results
+
+### CI Status
+
+[![CI Pipeline](https://github.com/dingsiyid/scoops2go/actions/workflows/ci.yml/badge.svg)](https://github.com/dingsiyid/scoops2go/actions/workflows/ci.yml)
