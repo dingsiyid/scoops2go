@@ -27,14 +27,16 @@ scoops2go-main/
 │   │       ├── service/          # Service unit tests
 │   │       ├── infrastructure/   # Infrastructure tests
 │   │       └── *.java           # Test classes
-│   └── README.md                 # Backend testing documentation
+│   ├── README.md                 # [Backend testing documentation](api/README.md)
+│   └── SNYK_SECURITY.md          # [Backend security scan configuration](api/SNYK_SECURITY.md)
 │
 ├── app/                          # Vue 3 Frontend
 │   ├── src/                      # Application source code
 │   ├── tests/                    # Frontend tests
 │   │   ├── services/            # Service unit tests
 │   │   └── ui/                  # UI component tests
-│   └── README.md                 # Frontend documentation
+│   ├── README.md                 # [Frontend documentation](app/README.md)
+│   └── SNYK_SECURITY.md          # [Frontend security scan configuration](app/SNYK_SECURITY.md)
 │
 └── README.md                     # Main project documentation
 ```
@@ -169,12 +171,23 @@ npm test
 | SEC-005 | Allocation of Resources Without Limits (jackson-core) | High | Snyk SCA | Upgrade Jackson |
 | SEC-006 | Improper Encoding or Escaping of Output | Medium | Snyk SCA | Upgrade Tomcat component |
 | SEC-007 | Open Redirect | Medium | Snyk SCA | Upgrade Tomcat component |
+| SEC-008 | Improper Resource Shutdown or Release | Medium | Snyk SCA | Upgrade Tomcat component |
+| SEC-009 | Allocation of Resources Without Limits (jackson-core) | High | Snyk SCA | Upgrade Jackson |
+| SEC-010 | Improper Authentication | High | Snyk SCA | Upgrade Tomcat component |
+| SEC-011 | HTTP Request Smuggling | High | Snyk SCA | Upgrade Tomcat component |
+| SEC-012 | Directory Traversal (spring-webmvc) | High | Snyk SCA | Upgrade Spring Framework |
+| SEC-013 | Incorrect Authorization | High | Snyk SCA | Upgrade Tomcat component |
+| SEC-014 | Relative Path Traversal | High | Snyk SCA | Upgrade Tomcat component |
+| SEC-015 | Improper Authorization | Low | Snyk SCA | Upgrade Tomcat component |
+| SEC-016 | Improper Neutralization of Special Elements (spring-web) | Low | Snyk SCA | Upgrade Spring Framework |
+| SEC-017 | Improper Neutralization of Special Elements (spring-webmvc) | Low | Snyk SCA | Upgrade Spring Framework |
+| SEC-018 | External Initialization of Trusted Variables (logback-core) | Low/Medium | Snyk SCA | Upgrade logback-core |
 
 ### Frontend (App)
 - ✅ No vulnerabilities found
 
 ### Scan Details
-- **Backend**: Tested 50+ dependencies, found 14 vulnerabilities (1 Critical, 10 High, 3 Medium)
+- **Backend**: Tested 63 dependencies, found 18 vulnerabilities (1 Critical, 10 High, 4 Medium, 3 Low)
 - **Frontend**: Tested 25 dependencies, no vulnerabilities found
 
 ---
