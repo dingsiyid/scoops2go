@@ -40,8 +40,8 @@ snyk monitor --file=package.json
 
 | Scan Date | Target | Vulnerabilities | Critical | High | Medium | Low |
 |-----------|--------|-----------------|----------|------|--------|-----|
-| - | Backend (pom.xml) | Pending | - | - | - | - |
-| - | Frontend (package.json) | Pending | - | - | - | - |
+| 2026-04-17 | Backend (pom.xml) | 14 | 1 | 7 | 4 | 2 |
+| 2026-04-17 | Frontend (package.json) | 0 | 0 | 0 | 0 | 0 |
 
 ## Defect Log Entry Format
 
@@ -49,7 +49,20 @@ When vulnerabilities are found, document them here:
 
 | Defect ID | Source | Vulnerability | Severity | Affected Component | Status |
 |-----------|--------|---------------|----------|-------------------|--------|
-| SEC-001 | Snyk | [Name] | [Critical/High/Medium/Low] | [File/Dependency] | [Open/Fixed/Ignored] |
+| SEC-001 | Snyk | External Initialization of Trusted Variables or Data Stores | Medium | logback-core | Open |
+| SEC-002 | Snyk | Incorrect Authorization | High | spring-core | Open |
+| SEC-003 | Snyk | Improper Encoding or Escaping of Output | Medium | tomcat-embed-core | Open |
+| SEC-004 | Snyk | Open Redirect | Medium | tomcat-embed-core | Open |
+| SEC-005 | Snyk | Improper Resource Shutdown or Release | Medium | tomcat-embed-core | Open |
+| SEC-006 | Snyk | Improper Authentication | High | tomcat-embed-core | Open |
+| SEC-007 | Snyk | Allocation of Resources Without Limits or Throttling | High | jackson-core | Open |
+| SEC-008 | Snyk | Allocation of Resources Without Limits or Throttling | High | jackson-core | Open |
+| SEC-009 | Snyk | Improper Authentication | High | tomcat-embed-core | Open |
+| SEC-010 | Snyk | HTTP Request Smuggling | High | tomcat-embed-core | Open |
+| SEC-011 | Snyk | Directory Traversal | High | spring-webmvc | Open |
+| SEC-012 | Snyk | Incorrect Authorization | High | tomcat-embed-core | Open |
+| SEC-013 | Snyk | Relative Path Traversal | High | tomcat-embed-core | Open |
+| SEC-014 | Snyk | Improper Certificate Validation | Critical | tomcat-embed-core | Open |
 
 ## Notes
 - Run Snyk scans during CI/CD pipeline

@@ -157,37 +157,34 @@ npm test
 | Severity | Count | Examples |
 |----------|-------|---------|
 | Critical | 1 | Improper Certificate Validation |
-| High | 10+ | HTTP Request Smuggling, Directory Traversal, Improper Authentication |
-| Medium | 4 | Improper Encoding, Open Redirect |
+| High | 7 | Incorrect Authorization, Improper Authentication, Allocation of Resources Without Limits, HTTP Request Smuggling, Directory Traversal |
+| Medium | 4 | External Initialization of Trusted Variables, Improper Encoding or Escaping of Output, Open Redirect, Improper Resource Shutdown or Release |
+| Low | 2 | - |
 
 ### Backend (API) Vulnerabilities Detail
 
 | Defect ID | Description | Severity | Source | Fix |
 |-----------|-------------|----------|--------|------|
-| SEC-001 | Improper Certificate Validation (tomcat-embed-core) | Critical | Snyk SCA | Upgrade tomcat-embed-core |
-| SEC-002 | HTTP Request Smuggling | High | Snyk SCA | Upgrade Tomcat component |
-| SEC-003 | Directory Traversal (spring-webmvc) | High | Snyk SCA | Upgrade Spring Framework |
-| SEC-004 | Improper Authentication | High | Snyk SCA | Upgrade Tomcat component |
-| SEC-005 | Allocation of Resources Without Limits (jackson-core) | High | Snyk SCA | Upgrade Jackson |
-| SEC-006 | Improper Encoding or Escaping of Output | Medium | Snyk SCA | Upgrade Tomcat component |
-| SEC-007 | Open Redirect | Medium | Snyk SCA | Upgrade Tomcat component |
-| SEC-008 | Improper Resource Shutdown or Release | Medium | Snyk SCA | Upgrade Tomcat component |
-| SEC-009 | Allocation of Resources Without Limits (jackson-core) | High | Snyk SCA | Upgrade Jackson |
-| SEC-010 | Improper Authentication | High | Snyk SCA | Upgrade Tomcat component |
-| SEC-011 | HTTP Request Smuggling | High | Snyk SCA | Upgrade Tomcat component |
-| SEC-012 | Directory Traversal (spring-webmvc) | High | Snyk SCA | Upgrade Spring Framework |
-| SEC-013 | Incorrect Authorization | High | Snyk SCA | Upgrade Tomcat component |
-| SEC-014 | Relative Path Traversal | High | Snyk SCA | Upgrade Tomcat component |
-| SEC-015 | Improper Authorization | Low | Snyk SCA | Upgrade Tomcat component |
-| SEC-016 | Improper Neutralization of Special Elements (spring-web) | Low | Snyk SCA | Upgrade Spring Framework |
-| SEC-017 | Improper Neutralization of Special Elements (spring-webmvc) | Low | Snyk SCA | Upgrade Spring Framework |
-| SEC-018 | External Initialization of Trusted Variables (logback-core) | Low/Medium | Snyk SCA | Upgrade logback-core |
+| SEC-001 | External Initialization of Trusted Variables or Data Stores (logback-core) | Medium | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-data-jpa to 3.5.7 |
+| SEC-002 | Incorrect Authorization (spring-core) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-test to 3.5.6 |
+| SEC-003 | Improper Encoding or Escaping of Output (tomcat-embed-core) | Medium | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-004 | Open Redirect (tomcat-embed-core) | Medium | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-005 | Improper Resource Shutdown or Release (tomcat-embed-core) | Medium | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-006 | Improper Authentication (tomcat-embed-core) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-007 | Allocation of Resources Without Limits or Throttling (jackson-core) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-008 | Allocation of Resources Without Limits or Throttling (jackson-core) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-009 | Improper Authentication (tomcat-embed-core) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-010 | HTTP Request Smuggling (tomcat-embed-core) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-011 | Directory Traversal (spring-webmvc) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-012 | Incorrect Authorization (tomcat-embed-core) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-013 | Relative Path Traversal (tomcat-embed-core) | High | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
+| SEC-014 | Improper Certificate Validation (tomcat-embed-core) | Critical | Snyk SCA | Upgrade org.springframework.boot:spring-boot-starter-web to 4.0.0 |
 
 ### Frontend (App)
 - ✅ No vulnerabilities found
 
 ### Scan Details
-- **Backend**: Tested 63 dependencies, found 18 vulnerabilities (1 Critical, 10 High, 4 Medium, 3 Low)
+- **Backend**: Tested 63 dependencies, found 14 vulnerabilities (1 Critical, 7 High, 4 Medium, 2 Low)
 - **Frontend**: Tested 25 dependencies, no vulnerabilities found
 
 ---
