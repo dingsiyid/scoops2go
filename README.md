@@ -47,7 +47,8 @@ scoops2go-main/
 |----------|-------|--------|--------|--------|
 | **Backend (Java 21)** | 100 | 91 | 8 | 1 |
 | **Frontend (Vitest)** | 76 | 76 | 0 | 0 |
-| **Total** | **176** | **167** | **8** | **1** |
+| **Manual E2E** | 8 | 8 | 0 | 0 |
+| **Total** | **184** | **175** | **8** | **1** |
 
 ---
 
@@ -120,8 +121,6 @@ scoops2go-main/
 
 ```bash
 cd api
-$env:JAVA_HOME="C:\Program Files\Java\jdk-21.0.10"
-$env:PATH="$env:JAVA_HOME\bin;$env:PATH"
 .\mvnw.cmd test
 ```
 
@@ -200,11 +199,36 @@ npm test
 
 ---
 
+## Manual E2E Tests (8 tests)
+
+### Test Cases
+
+| Test Case ID | Priority | Requirement ID | Description | Pre-Conditions | Test Steps | Test Data | Expected Results | Status |
+|--------------|----------|----------------|-------------|----------------|------------|-----------|------------------|--------|
+| TC_MAN_UI_001 | P0 | REQ-UI-001 | Verify all products load correctly on page load | Backend on port 8080, frontend on http://localhost:5173 | 1. Open browser to http://localhost:5173<br>2. Wait for page to fully load<br>3. Check cone dropdown, flavor checkboxes, topping checkboxes | N/A | Cone dropdown contains "Waffle Cone (£2.00)" and "Sugar Cone (£1.50)"; Flavor checkboxes include Vanilla, Chocolate, Strawberry, Mint; Topping checkboxes include Sprinkles, Chocolate Chips, etc. | Manual E2E |
+| TC_MAN_UI_002 | P0 | REQ-UI-002 | Verify creating valid treat via UI adds to cart | Backend on port 8080, frontend on http://localhost:5173 | 1. Select cone "Waffle Cone"<br>2. Select flavors "Vanilla" and "Chocolate"<br>3. Click "Add to Cart" | Cone: Waffle Cone; Flavors: Vanilla, Chocolate | Cart displays treat with price £4.20, subtotal updates to £4.20 | Manual E2E |
+| TC_MAN_UI_003 | P1 | REQ-UI-003 | Verify UI shows error when no cone selected | Backend on port 8080, frontend on http://localhost:5173 | 1. Do NOT select any cone<br>2. Select flavor "Vanilla"<br>3. Click "Add to Cart" | Cone: None; Flavor: Vanilla | UI shows error message: "Please select exactly one cone" | Manual E2E |
+| TC_MAN_UI_004 | P1 | REQ-UI-003 | Verify UI shows error when 0 flavors selected | Backend on port 8080, frontend on http://localhost:5173 | 1. Select cone "Waffle Cone"<br>2. Select 0 flavors<br>3. Click "Add to Cart" | Cone: Waffle Cone; Flavors: None | UI shows error message: "Please select between 1 and 3 flavors" | Manual E2E |
+| TC_MAN_UI_005 | P0 | REQ-UI-004 | Verify cart displays items and totals correctly | Cart contains multiple treats | 1. Add treat1: Waffle Cone+Vanilla (£3.00)<br>2. Add treat2: Sugar Cone+Chocolate (£2.70)<br>3. Navigate to cart view | Two treats as described | Subtotal = £5.70, delivery fee = £2.50, final total = £8.20 | Manual E2E |
+| TC_MAN_UI_006 | P0 | REQ-UI-005 | Verify order tracking for completed order | Completed order exists with known ID | 1. Create and checkout order via UI or API, note order ID<br>2. Navigate to order tracking page<br>3. Enter order ID | Order ID of completed order | Order status "completed", delivery time displayed | Manual E2E |
+| TC_MAN_UI_007 | P1 | REQ-UI-006 | Verify custom 404 page for invalid routes | Frontend running | Navigate to http://localhost:5173/invalid-page | URL: /invalid-page | Custom 404 page displayed with navigation back to main page | Manual E2E |
+| TC_MAN_UI_008 | P1 | REQ-UI-007 | Verify CORS allows frontend to backend requests | Backend on 8080, frontend on 5173 | 1. Open browser dev tools Network tab<br>2. Load main page<br>3. Check API requests | Origin localhost:5173, Target localhost:8080 | All API requests return HTTP 200, no CORS errors | Manual E2E |
+
+### Running Manual E2E Tests
+
+1. Start backend: `cd api && .\mvnw.cmd spring-boot:run`
+2. Start frontend: `cd app && npm run dev`
+3. Open browser to http://localhost:5173
+4. Follow test steps in the table above
+5. Record actual results and pass/fail status
+
+---
+
 ## CI/CD Pipeline Status
 
 | Stage | Description | Status |
 |-------|-------------|--------|
 | backend-test | Java 21 + Maven (100 tests) | ✅ |
 | frontend-test | Node.js + Vitest (76 tests) | ✅ |
-| security-scan | Snyk SAST + SCA | ✅ |
+| security-scan | Snyk SCA + SAST | ✅ |
 | build-check | Build verification | ✅ |
