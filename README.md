@@ -184,15 +184,19 @@ npm test
 ### Pipeline Configuration
 - **File**: `.github/workflows/ci.yml`
 - **Jobs**:
-  1. **Build and Test** - Java 21 + Maven (100 tests), Node.js + Vitest (76 tests)
-  2. **Snyk Security Scan** - Dependency and code vulnerability scanning
+  1. **backend-test** - Java 21 + Maven (100 tests)
+  2. **frontend-test** - Node.js + Vitest (76 tests)
+  3. **security-scan** - Snyk SCA (dependency vulnerability scanning)
+  4. **build-check** - Build verification
 
 ### How to View CI Results
 1. Go to the GitHub repository
 2. Click on the **Actions** tab
-3. You will see two separate job results:
-   - **Build and Test** - Shows test results
-   - **Snyk Security Scan** - Shows security vulnerability results
+3. You will see four separate job results:
+   - **backend-test** - Shows Java backend test results
+   - **frontend-test** - Shows Node.js frontend test results
+   - **security-scan** - Shows Snyk dependency vulnerability results
+   - **build-check** - Shows build verification status
 4. Click on any job to see detailed logs and results
 
 **Note**: Snyk scanning requires a valid `SNYK_TOKEN` stored as a GitHub Secret.
@@ -230,5 +234,5 @@ npm test
 |-------|-------------|--------|
 | backend-test | Java 21 + Maven (100 tests) | ✅ |
 | frontend-test | Node.js + Vitest (76 tests) | ✅ |
-| security-scan | Snyk SCA + SAST | ✅ |
+| security-scan | Snyk SCA | ✅ |
 | build-check | Build verification | ✅ |
