@@ -244,6 +244,12 @@ This project uses GitHub Actions for continuous integration:
 | Snyk Scan | 3 | 3 | 0 | 0 |
 | **Total** | **100** | **91** | **8** | **1** |
 
+**Note on Snyk Scan Tests**:  
+ The `SnykScanTest` class contains 3 test methods. Two of these methods are conditionally enabled only when the `SNYK_TOKEN` environment variable is set (using `@EnabledIfEnvironmentVariable`).  
+ - **Local execution**: When running tests locally without a Snyk token, these 2 tests are **skipped** (this is intentional and safe).  
+ - **CI execution**: In the GitHub Actions pipeline, the `SNYK_TOKEN` secret is injected via the `snyk-scan` job, allowing the full Snyk CLI scan to run and report actual vulnerabilities.  
+ Therefore, the "Skipped: 2" count in the local test summary is expected and does not indicate a test failure.
+
 ---
 
 ## Defects Identified

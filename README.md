@@ -186,7 +186,7 @@ npm test
 - **Jobs**:
   1. **backend-test** - Java 21 + Maven (100 tests)
   2. **frontend-test** - Node.js + Vitest (76 tests)
-  3. **security-scan** - Snyk SCA (dependency vulnerability scanning)
+  3. **security-scan** - Snyk SCA (dependency vulnerability scanning with severity threshold: medium)
   4. **build-check** - Build verification
 
 ### How to View CI Results
